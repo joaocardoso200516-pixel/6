@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salão Pro</title>
+    <style>
+        body { font-family: sans-serif; background-color: #fce4ec; padding: 20px; }
+        .bloco { background: white; padding: 30px; border-radius: 20px; max-width: 500px; margin: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { color: #d81b60; text-align: center; }
+        input, select, button { width: 100%; padding: 20px; margin: 10px 0; border: 2px solid #f8bbd0; border-radius: 12px; font-size: 18px; }
+        button { background: #d81b60; color: white; border: none; font-weight: bold; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; font-size: 16px; }
+        th { background-color: #f8bbd0; color: #fff; }
+        .oculto { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="areaLogin" class="bloco">
+    <h2>Agendamento Salão Pro</h2>
+    <input type="password" id="senhaInput" placeholder="Crie sua senha de 5 dígitos">
+    <button onclick="verificarLogin()">Acessar</button>
+</div>
+
+<div id="painelDona" class="bloco oculto">
+    <h2>Painel Administrativo</h2>
+    <table>
+        <thead><tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Hora</th></tr></thead>
+        <tbody id="listaAgendamentos"></tbody>
+    </table>
+    <button onclick="toggleAgenda(true)">Abrir Agenda</button>
+    <button onclick="toggleAgenda(false)" style="background: #c62828;">Fechar Agenda</button>
+    <button onclick="location.reload()">Sair</button>
+</div>
+
+<div id="areaAgendamento" class="bloco oculto">
+    <h2>Agendar Horário</h2>
+    <input type="text" id="nomeCliente" placeholder="Nome Completo">
+    <select id="servico">
+        <option>Escova</option>
+        <option>Hidratação</option>
+        <option>Coloração</option>
+        <option>Mechas</option>
+        <option>Corte Feminino</option>
+        <option>Manicure</option>
+    </select>
+    <input type="date" id="dataAgendamento">
+    <input type="time" id="horaAgendamento">
+    <button onclick="processarAgendamento()">Confirmar Agendamento</button>
+</div>
+
+<script>
+    const zapDona = "5511999999999"; 
+
+    function verificarLogin() {
+        const s = document.getElementById('senhaInput').value;
+        if (s === "1") {
+            localStorage.setItem('senhaSalva', s);
+            document.getElementById('areaLogin').classList.add('oculto');
+            document.getElementById('painelDona').classList.remove('oculto');
+            carregarAgenda();
+        } else if (s.length === 5) {
+            localStorage.setItem('senhaSalva', s);
+            document.getElementById('areaLogin').classList.add('oculto');
+            document.getElementById('areaAgendamento').classList.remove('oculto');
+        } else { alert("Use 5 dígitos."); }
+    }
+
+    function toggleAgenda(status) {
+        localStorage.setItem('agendaAberta', status);
+        alert("Agenda " + (status ? "Aberta" : "Fechada"));
+    }
+
+    function processarAgendamento() {
+        if (localStorage.getItem('agendaAberta') === 'false') {
+            alert("Agenda fechada! Voltamos às 06:00 da manhã.");
+            return;
+        }
+
+        const nome = document.getElementById('nomeCliente').value;
+        const serv = document.getElementById('servico').value;
+        const data = document.getElementById('dataAgendamento').value;
+        const hora = document.getElementById('horaAgendamento').value;
+
+        if(!nome || !data || !hora) { alert("Preencha todos os campos!"); return; }
+
+        const agend = { nome, serv, data, hora };
+        let lista = JSON.parse(localStorage.getItem('listaAgendamentos') || "[]");
+        lista.push(agend);
+        localStorage.setItem('listaAgendamentos', JSON.stringify(lista));
+
+        const msg = "*NOVO AGENDAMENTO*%0A%0A👤 Cliente: " + nome + "%0A✂️ Serviço: " + serv + "%0A📅 Data: " + data + "%0A🕒 Hora: " + hora;
+        window.open("https://wa.me/" + zapDona + "?text=" + msg, '_blank');
+        
+        alert("Agendado com sucesso!");
+    }
+
+    function carregarAgenda() {
+        const lista = JSON.parse(localStorage.getItem('listaAgendamentos') || "[]");
+        const tbody = document.getElementById('listaAgendamentos');
+        if(tbody) {
+            let html = "";
+            lista.forEach(function(a) {
+                html += "<tr><td>" + a.nome + "</td><td>" + a.serv + "</td><td>" + a.data + "</td><td>" + a.hora + "</td></tr>";
+            });
+            tbody.innerHTML = html;
+        }
+    }
+
+    const sSalva = localStorage.getItem('senhaSalva');
+    if (sSalva === "1") {
+        document.getElementById('areaLogin').classList.add('oculto');
+        document.getElementById('painelDona').classList.remove('oculto');
+        carregarAgenda();
+    } else if (sSalva && sSalva.length === 5) {
+        document.getElementById('areaLogin').classList.add('oculto');
+        document.getElementById('areaAgendamento').classList.remove('oculto');
+    }
+</script>
+</body>
+</html>
